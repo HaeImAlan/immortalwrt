@@ -324,12 +324,6 @@
 	};
 };
 
-&q6v5_wcss {
-	firmware-name = "ath11k/IPQ5018/hw1.0/q6_fw.mdt",
-			"ath11k/IPQ5018/hw1.0/m3_fw.mdt",
-			"ath11k/QCN6122/hw1.0/m3_fw.mdt";
-};
-
 /*
  * The QCN6122 sits on user PD 2. The Q6 firmware is told so through
  * boot-args; the values are what the stock DTB of this board carries
