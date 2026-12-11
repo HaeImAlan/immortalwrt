@@ -998,8 +998,7 @@ define Device/xiaomi_ax3000e
 	DEVICE_DTS_CONFIG := config@mp03.3
 	DEVICE_PACKAGES := ath11k-firmware-ipq5018-qcn6122 \
 		ipq-wifi-xiaomi_ax3000e \
-		kmod-ath11k-smallbuffers \
-		tc-tiny
+		kmod-sched-core
 endef
 TARGET_DEVICES += xiaomi_ax3000e
 define Device/xunison_exigo-hub-d50-5g

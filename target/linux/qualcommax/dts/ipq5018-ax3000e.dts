@@ -5,6 +5,7 @@
 #include "ipq5018.dtsi"
 #include "ipq5018-ess.dtsi"
 #include "ipq5018-qcn6122.dtsi"
+#include "ipq5018-nss.dtsi"
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
@@ -388,6 +389,12 @@
 	switch@1d {
 		compatible = "motorcomm,yt9215";
 		reg = <0x1d>;
+		/*
+		 * The NSS firmware parses plain Ethernet and 802.1Q only, so the
+		 * CPU port runs without the YT921X tag: one flat learning switch,
+		 * br-lan on the conduit (see nss-dwmac.defaults).
+		 */
+		motorcomm,headerless-cpu-port;
 
 		mdio {
 			#address-cells = <1>;
@@ -472,6 +479,22 @@
 };
 
 /* Region used by the vendor TrustZone applications; keep the kernel out. */
+/*
+ * 256 MiB board: 8 MiB for the NSS core like stock (MP_256), instead of the
+ * 16 MiB ipq5018.dtsi reserves for 512 MiB boards (see the EX511 v2).
+ */
+&nss_region {
+	reg = <0x0 0x40000000 0x0 0x800000>;
+};
+
+/*
+ * Stay at the rated 1008 MHz: there is no CPU regulator, so the 1296 MHz
+ * boost runs at the same 1.1 V.
+ */
+&cpu_opp_table {
+	/delete-node/ opp-1296000000;
+};
+
 &{/reserved-memory} {
 	tz_apps@4a400000 {
 		no-map;

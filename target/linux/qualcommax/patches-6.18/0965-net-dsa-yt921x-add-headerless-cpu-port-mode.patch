@@ -1,0 +1,145 @@
+From: OpenWrt AX3000E fork
+Subject: [PATCH] net: dsa: yt921x: add a headerless CPU port mode
+
+The IPQ5018 NSS firmware parses plain Ethernet and 802.1Q only; it cannot
+parse the YT921X CPU tag. Add "motorcomm,headerless-cpu-port": with it the
+driver reports DSA_TAG_PROTO_NONE, clears YT921X_EXT_CPU_PORT_TAG_EN and
+runs the switch as one flat, learning, VLAN-unaware domain across all
+ports, the CPU port included, flooding unknown unicast and multicast.
+
+The DSA user ports cannot receive in this mode; the conduit carries the
+traffic and is the bridge member. This mirrors what the NSS tree does for
+the RTL8367D on the TP-Link EX511 v2 (realtek,headerless-cpu-port).
+
+Because the CPU port learns, a Wi-Fi client that roams to this AP is
+relearned on the CPU port as soon as it sends a frame, like with QSDK's
+swconfig driver.
+
+--- a/drivers/net/dsa/yt921x.c
++++ b/drivers/net/dsa/yt921x.c
+@@ -4024,12 +4024,12 @@
+ 		break;
+ 	case BR_STATE_LEARNING:
+ 		ctrl = YT921X_STP_PORTn_LEARNING(port);
+-		learning = dp->learning;
++		learning = dp->learning || priv->headerless;
+ 		break;
+ 	case BR_STATE_FORWARDING:
+ 	default:
+ 		ctrl = YT921X_STP_PORTn_FORWARD(port);
+-		learning = dp->learning;
++		learning = dp->learning || priv->headerless;
+ 		break;
+ 	case BR_STATE_BLOCKING:
+ 		ctrl = YT921X_STP_PORTn_BLOCKING(port);
+@@ -4501,6 +4501,19 @@
+ 	if (res)
+ 		return res;
+ 
++	if (priv->headerless) {
++		/* One flat VLAN-unaware domain: every port, the CPU port
++		 * included, may reach every other port, and every port learns.
++		 */
++		res = yt921x_reg_write(priv, YT921X_PORTn_ISOLATION(port),
++				       BIT(port));
++		if (res)
++			return res;
++
++		return yt921x_reg_clear_bits(priv, YT921X_PORTn_LEARN(port),
++					     YT921X_PORT_LEARN_DIS);
++	}
++
+ 	if (dsa_is_cpu_port(ds, port)) {
+ 		/* Egress of CPU port is supposed to be completely controlled
+ 		 * via tagging, so set to oneway isolated (drop all packets
+@@ -4529,7 +4542,9 @@
+ yt921x_dsa_get_tag_protocol(struct dsa_switch *ds, int port,
+ 			    enum dsa_tag_protocol m)
+ {
+-	return DSA_TAG_PROTO_YT921X;
++	struct yt921x_priv *priv = to_yt921x_priv(ds);
++
++	return priv->headerless ? DSA_TAG_PROTO_NONE : DSA_TAG_PROTO_YT921X;
+ }
+ 
+ static int yt921x_dsa_port_setup(struct dsa_switch *ds, int port)
+@@ -4759,6 +4774,43 @@
+ 	return 0;
+ }
+ 
++/* Headerless CPU port ("motorcomm,headerless-cpu-port"): the switch talks
++ * plain Ethernet to the CPU and behaves as one learning switch across all
++ * ports. The DSA user ports cannot receive (there is no tag to demux on);
++ * the conduit carries the traffic and belongs to the bridge instead. This
++ * is for data planes that parse only standard frames, such as the IPQ5018
++ * NSS firmware.
++ */
++static int yt921x_headerless_setup(struct yt921x_priv *priv)
++{
++	u32 ctrls[2];
++	int res;
++
++	res = yt921x_reg_write(priv, YT921X_CPU_COPY,
++			       YT921X_CPU_COPY_TO_EXT_CPU);
++	if (res)
++		return res;
++
++	/* Flood unknown unicast and multicast to every port */
++	res = yt921x_reg_write(priv, YT921X_FILTER_UNK_UCAST, 0);
++	if (res)
++		return res;
++	res = yt921x_reg_write(priv, YT921X_FILTER_UNK_MCAST, 0);
++	if (res)
++		return res;
++	res = yt921x_reg_write(priv, YT921X_ACT_UNK_UCAST, 0);
++	if (res)
++		return res;
++	res = yt921x_reg_write(priv, YT921X_ACT_UNK_MCAST, 0);
++	if (res)
++		return res;
++
++	/* As in tagged mode: tagged VID 0 is treated as untagged */
++	ctrls[0] = YT921X_VLAN_CTRLa_LEARN_DIS | YT921X_VLAN_CTRLa_PORTS_M;
++	ctrls[1] = 0;
++	return yt921x_reg64_write(priv, YT921X_VLANn_CTRL(0), ctrls);
++}
++
+ static int yt921x_chip_setup_dsa(struct yt921x_priv *priv)
+ {
+ 	struct dsa_switch *ds = &priv->ds;
+@@ -4773,10 +4825,15 @@
+ 
+ 	ctrl = YT921X_EXT_CPU_PORT_TAG_EN | YT921X_EXT_CPU_PORT_PORT_EN |
+ 	       YT921X_EXT_CPU_PORT_PORT(__ffs(priv->cpu_ports_mask));
++	if (priv->headerless)
++		ctrl &= ~YT921X_EXT_CPU_PORT_TAG_EN;
+ 	res = yt921x_reg_write(priv, YT921X_EXT_CPU_PORT, ctrl);
+ 	if (res)
+ 		return res;
+ 
++	if (priv->headerless)
++		return yt921x_headerless_setup(priv);
++
+ 	/* Setup software switch */
+ 	ctrl = YT921X_CPU_COPY_TO_EXT_CPU;
+ 	res = yt921x_reg_write(priv, YT921X_CPU_COPY, ctrl);
+@@ -7780,6 +7837,8 @@
+ 		return ret;
+ 
+ 	priv->series_info = compat_info;
++	priv->headerless = of_property_read_bool(dev->of_node,
++						 "motorcomm,headerless-cpu-port");
+ 	if (compat_info->mode == YT9224) {
+ 		priv->yt922x_vlans = devm_kcalloc(dev, VLAN_N_VID,
+ 						  sizeof(*priv->yt922x_vlans), GFP_KERNEL);
+--- a/drivers/net/dsa/yt921x.h
++++ b/drivers/net/dsa/yt921x.h
+@@ -1093,6 +1093,8 @@
+ 	struct yt921x_port ports[YT921X_PORT_NUM];
+ 	bool cpu_mac_stopping;
+ 	bool yt922x_bridge_broken;
++	/* CPU port without the YT921X tag, see yt921x_headerless */
++	bool headerless;
+ 
+ 	u16 eee_ports_mask;
+ 

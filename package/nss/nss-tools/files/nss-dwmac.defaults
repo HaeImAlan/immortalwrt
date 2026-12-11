@@ -281,6 +281,24 @@ nss_dwmac_board_defaults() {
 		switch_args=''
 		vtu=''
 		;;
+	xiaomi,ax3000e)
+		# Motorcomm YT9215S at MDIO addr 29 on mdio1 (yt921x DSA driver),
+		# port 8 = CPU on gmac1 (2500BASE-X, eth0), ports 0-2 = lan1-3,
+		# port 3 = wan. The DTS sets motorcomm,headerless-cpu-port, so the
+		# driver stays bound, the CPU tag is off and eth0 carries plain
+		# Ethernet - the same route as the EX511 v2 below.
+		#
+		# Flat dumb AP: one untagged domain, no VTU, wan is a fourth LAN
+		# port. UNTESTED on the board.
+		fw_mask='0x2'
+		trunk='eth0'
+		trunk_if='1'
+		wan_on_trunk=0
+		fabric='none'
+		switch_args=''
+		vtu=''
+		keep_ports='wan lan1 lan2 lan3'
+		;;
 	tplink,ex511-v2)
 		# RTL8367D (not a QCA8337) at MDIO addr 29 on mdio1, driven by the
 		# rtl8365mb DSA driver. port 6 = CPU on gmac1 (SGMII 1G, eth0),
