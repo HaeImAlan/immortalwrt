@@ -363,17 +363,27 @@
 
 /*
  * All four RJ45 ports (three LAN, one WAN) hang off a Motorcomm YT9215S
- * switch connected to GMAC1 over 2500BASE-X. The internal GEPHY on GMAC0
- * is unused.
+ * switch connected to GMAC1. The internal GEPHY on GMAC0 is unused.
+ *
+ * The vendor firmware runs this link at 2500BASE-X; here it runs at
+ * 1000BASE-X on purpose. All four front ports are 1G, so a 2.5G CPU port
+ * only adds a rate step inside the switch, and the switch drops bursts
+ * the CPU sends towards a 1G port. Under NSS offload that cost Wi-Fi
+ * uploads 0.6-1.4% of their frames and collapsed them to ~50 Mbit/s;
+ * at 1000BASE-X the same test ran at ~650 Mbit/s. For an AP with a
+ * single 1G uplink nothing is lost: uplink traffic can't exceed 1G each
+ * way, and traffic between front ports never leaves the switch. Only
+ * Wi-Fi talking to two wired ports at once could want more than 1G.
+ * Keep the switch side (port@8 below, and patch 0963) in step.
  */
 &gmac1 {
-	phy-mode = "2500base-x";
+	phy-mode = "1000base-x";
 	nvmem-cells = <&mac_addr_gmac1 0>;
 	nvmem-cell-names = "mac-address";
 	status = "okay";
 
 	fixed-link {
-		speed = <2500>;
+		speed = <1000>;
 		full-duplex;
 	};
 };
@@ -464,10 +474,11 @@
 				reg = <8>;
 				label = "cpu";
 				ethernet = <&gmac1>;
-				phy-mode = "2500base-x";
+				/* 1000BASE-X on purpose, see &gmac1 */
+				phy-mode = "1000base-x";
 
 				fixed-link {
-					speed = <2500>;
+					speed = <1000>;
 					full-duplex;
 				};
 			};
