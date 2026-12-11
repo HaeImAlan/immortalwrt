@@ -1,0 +1,95 @@
+From: OpenWrt AX3000E fork
+Subject: [PATCH] net: dsa: yt921x: fix assisted learning on VLAN-unaware bridges
+
+The driver sets assisted_learning_on_cpu_port, so DSA installs a static
+entry towards the CPU port for every address the software bridge learns
+on a foreign port such as Wi-Fi. Three problems kept those entries from
+taking effect:
+
+- yt921x_fdb_add_index_in12() took ctrl1/ctrl2 as u16, but they are the
+  32-bit FDB_IN1/FDB_IN2 values. Status, FID and the egress port mask all
+  sit above bit 15 and were dropped, so every update of an existing entry
+  (join and leave) wrote a bogus entry.
+- VLAN-unaware ports use YT921X_VID_UNWARE (4095) as PVID, so the switch
+  learns and looks up their frames in FID 4095. DSA passes vid 0 for
+  VLAN-unaware bridges, and the entry was written to FID 0, where no
+  lookup ever hits it.
+- When an entry already existed, it was made static and the CPU port was
+  ORed into its port mask. A dynamically learned entry records where the
+  address was last seen, so the old port must be replaced, not kept.
+
+Result: after a Wi-Fi station roamed from another AP to this one, the
+switch kept forwarding frames for it back out of the uplink port it was
+learned on (dropped as same-port) until the dynamic entry aged out after
+300 s.
+
+Widen the helper's arguments, map vid 0 to YT921X_VID_UNWARE for unicast
+FDB add/del (as qca8k does with its default PVID), and let a static join
+replace a dynamic entry's ports.
+
+--- a/drivers/net/dsa/yt921x.c
++++ b/drivers/net/dsa/yt921x.c
+@@ -3179,8 +3179,8 @@
+ }
+ 
+ static int
+-yt921x_fdb_add_index_in12(struct yt921x_priv *priv, u16 index, u16 ctrl1,
+-			  u16 ctrl2)
++yt921x_fdb_add_index_in12(struct yt921x_priv *priv, u16 index, u32 ctrl1,
++			  u32 ctrl2)
+ {
+ 	u32 ctrl;
+ 	u32 val;
+@@ -3299,13 +3299,33 @@
+ 
+ 	ctrl1 = val1 & ~YT921X_FDB_IO1_STATUS_M;
+ 	ctrl1 |= YT921X_FDB_IO1_STATUS_STATIC;
+-	ctrl2 = val2 | YT921X_FDB_IO2_EGR_PORTS(ports_mask);
++	if ((val1 & YT921X_FDB_IO1_STATUS_M) == YT921X_FDB_IO1_STATUS_STATIC) {
++		ctrl2 = val2 | YT921X_FDB_IO2_EGR_PORTS(ports_mask);
++	} else {
++		/* A dynamic entry only records where the address was last
++		 * seen. The static entry replaces it; keeping the learned port
++		 * would leave a roamed station reachable via its old port.
++		 */
++		ctrl2 = val2 & ~(YT921X_FDB_IO2_EGR_PORTS_M |
++				 YT921X_FDB_IO2_MOVE_AGING_STATUS_M);
++		ctrl2 |= YT921X_FDB_IO2_EGR_PORTS(ports_mask);
++	}
+ 	if (ctrl1 == val1 && ctrl2 == val2)
+ 		return 0;
+ 
+ 	return yt921x_fdb_add_index_in12(priv, index, ctrl1, ctrl2);
+ }
+ 
++/* VLAN-unaware ports classify every frame to YT921X_VID_UNWARE, so the
++ * switch learns and looks those frames up in that FID. DSA uses vid 0 for
++ * VLAN-unaware bridges and host addresses, which would land in FID 0 and
++ * never match.
++ */
++static u16 yt921x_fdb_vid(u16 vid)
++{
++	return vid ?: YT921X_VID_UNWARE;
++}
++
+ static int
+ yt921x_dsa_port_fdb_dump(struct dsa_switch *ds, int port,
+ 			 dsa_fdb_dump_cb_t *cb, void *data)
+@@ -3363,7 +3383,7 @@
+ 	int res;
+ 
+ 	mutex_lock(&priv->reg_lock);
+-	res = yt921x_fdb_leave(priv, addr, vid, BIT(port));
++	res = yt921x_fdb_leave(priv, addr, yt921x_fdb_vid(vid), BIT(port));
+ 	mutex_unlock(&priv->reg_lock);
+ 
+ 	return res;
+@@ -3377,7 +3397,7 @@
+ 	int res;
+ 
+ 	mutex_lock(&priv->reg_lock);
+-	res = yt921x_fdb_join(priv, addr, vid, BIT(port));
++	res = yt921x_fdb_join(priv, addr, yt921x_fdb_vid(vid), BIT(port));
+ 	mutex_unlock(&priv->reg_lock);
+ 
+ 	return res;
