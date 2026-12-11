@@ -330,24 +330,41 @@
 			"ath11k/QCN6122/hw1.0/m3_fw.mdt";
 };
 
+/*
+ * The QCN6122 sits on user PD 2. The Q6 firmware is told so through
+ * boot-args; the values are what the stock DTB of this board carries
+ * (boot-args = <0x02 0x04 0x02 0x12 0x00 0x00>: PCIe1, UPD 2, reset GPIO 18).
+ */
+&q6v5_wcss {
+	boot-args = <
+			/*       type:	*/	0x2	/* PCIe1 */
+			/*     length:	*/	4
+			/*     UPD ID:	*/	2
+			/* reset GPIO:	*/	18
+			/*   reserved:	*/	0 0>;
+};
+
 /* Internal IPQ5018 2.4 GHz radio */
 &wifi {
-	qcom,rproc = <&q6_wcss_pd1>;
+	status = "okay";
+
+	qcom,rproc = <&q6v5_wcss>;
+	qcom,calibration-variant = "Xiaomi-AX3000E";
 	qcom,ath11k-calibration-variant = "Xiaomi-AX3000E";
 	qcom,ath11k-fw-memory-mode = <2>;
-	qcom,bdf-addr = <0x4c400000>;
-	status = "okay";
 };
 
 /* QCN6122 5 GHz radio on user PD 2 */
 &wifi1 {
-	qcom,rproc = <&q6_wcss_pd2>;
-	qcom,userpd-subsys-name = "q6v5_wcss_userpd2";
+	status = "okay";
+
+	qcom,rproc = <&q6v5_wcss>;
+	qcom,calibration-variant = "Xiaomi-AX3000E";
 	qcom,ath11k-calibration-variant = "Xiaomi-AX3000E";
 	qcom,ath11k-fw-memory-mode = <2>;
-	qcom,bdf-addr = <0x4d100000>;
-	qcom,m3-dump-addr = <0x4df00000>;
-	status = "okay";
+
+	memory-region = <&q6_region_qcn6122_1>, <&q6_region_ipq5018>, <&m3_dump_qcn6122_1>;
+	memory-region-names = "q6-region", "m3-region", "m3-dump";
 };
 
 /*
@@ -496,6 +513,17 @@
 };
 
 &{/reserved-memory} {
+	/* Inside the stock q6_mem_regions block (0x4b000000, 48 MiB) */
+	q6_region_qcn6122_1: q6-region-qcn6122-1@4d200000 {
+		reg = <0x0 0x4d200000 0x0 0xd00000>;
+		no-map;
+	};
+
+	m3_dump_qcn6122_1: m3-dump-qcn6122-1@4df00000 {
+		reg = <0x0 0x4df00000 0x0 0x100000>;
+		no-map;
+	};
+
 	tz_apps@4a400000 {
 		no-map;
 		reg = <0x0 0x4a400000 0x0 0x700000>;
