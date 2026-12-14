@@ -458,6 +458,13 @@ ifneq ($(CONFIG_TARGET_ROOTFS_INITRAMFS),)
 endif
 endef
 
+define Device/xiaomi_ax3000e
+	$(call Device/xiaomi_ipq50xx_ax_base)
+	DEVICE_MODEL := AX3000E
+	DEVICE_DTS_CONFIG := config@mp03.3
+endef
+TARGET_DEVICES += xiaomi_ax3000e
+
 define Device/xiaomi_ax6000
 	$(call Device/xiaomi_ipq50xx_ax_base)
 	DEVICE_MODEL := AX6000

@@ -333,6 +333,25 @@ platform_do_upgrade() {
 		remove_oem_ubi_volume wifi_fw
 		nand_do_upgrade "$1"
 		;;
+	xiaomi,ax3000e)
+		# Make sure that UART is enabled
+		fw_setenv boot_wait on
+		fw_setenv uart_en 1
+
+		# Boot the first bank next. Unlike on the AX6000, leave the
+		# flag_try_sys*_failed counters alone: with both set the loader
+		# resets the flags and keeps booting the bank it was on.
+		fw_setenv flag_boot_rootfs 0
+		fw_setenv flag_last_success 0
+		fw_setenv flag_boot_success 1
+
+		# Kernel, rootfs and rootfs_data share the UBI on "rootfs";
+		# the 4.5 MiB "overlay" partition is too small for its own UBI.
+		CI_KERN_UBIPART="rootfs"
+		CI_ROOT_UBIPART="rootfs"
+		CI_DATA_UBIPART="rootfs"
+		nand_do_upgrade "$1"
+		;;
 	xiaomi,ax6000|\
 	xiaomi,redmi-ax5400)
 		# Make sure that UART is enabled
