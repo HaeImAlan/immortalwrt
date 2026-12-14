@@ -522,6 +522,16 @@ if [ "$known_board" = 1 ]; then
 	# frame ever reaches the trunk. Hold them up with an unconfigured
 	# interface each - no proto, no address, just IFF_UP.
 	#
+	#
+	# With a headerless CPU port the switch sends the bridge's own BPDUs
+	# straight back on the trunk. STP then sees a loop and keeps the trunk
+	# blocking, and the board is unreachable. base-files turns RSTP on for
+	# br-lan wherever ustp is installed, so turn it off on these boards.
+	#
+	if [ -n "$keep_ports" ] && [ "$lan_dev" = "br-lan" ]; then
+		uci set network.@device[0].stp='0'
+	fi
+
 	for _p in $keep_ports; do
 		[ -n "$(uci -q get "network.port_$_p")" ] && continue
 		uci set "network.port_$_p=interface"
