@@ -997,8 +997,7 @@ define Device/xiaomi_ax3000e
 	DEVICE_MODEL := AX3000E
 	DEVICE_DTS_CONFIG := config@mp03.3
 	DEVICE_PACKAGES := ath11k-firmware-ipq5018-qcn6122 \
-		ipq-wifi-xiaomi_ax3000e \
-		kmod-sched-core
+		ipq-wifi-xiaomi_ax3000e
 endef
 TARGET_DEVICES += xiaomi_ax3000e
 
