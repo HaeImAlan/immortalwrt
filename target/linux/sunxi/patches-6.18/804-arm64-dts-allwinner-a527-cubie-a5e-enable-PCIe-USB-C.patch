@@ -12,7 +12,7 @@ Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
 
 --- a/arch/arm64/boot/dts/allwinner/sun55i-a527-cubie-a5e.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun55i-a527-cubie-a5e.dts
-@@ -116,6 +116,39 @@
+@@ -118,6 +118,39 @@
  		#sound-dai-cells = <0>;
  		compatible = "linux,spdif-dit";
  	};
@@ -52,7 +52,7 @@ Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
  };
  
  &ehci0 {
-@@ -470,3 +503,28 @@
+@@ -513,3 +546,28 @@
  	usb1_vbus-supply = <&reg_usb_vbus>;
  	status = "okay";
  };

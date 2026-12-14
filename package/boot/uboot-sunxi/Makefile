@@ -457,6 +457,15 @@ define U-Boot/rongpin_rp_t113
   UENV:=t113.ttyS3
 endef
 
+define U-Boot/radxa-cubie-a5e
+  BUILD_SUBTARGET:=cortexa53
+  NAME:=Radxa Cubie A5E
+  BUILD_DEVICES:=radxa_cubie-a5e
+  DEPENDS:=+PACKAGE_u-boot-radxa-cubie-a5e:trusted-firmware-a-sunxi-a523
+  UENV:=a523
+  ATF:=a523
+endef
+
 UBOOT_TARGETS := \
 	mangopi_mqdual_t113 \
 	myir_myd_t113x-emmc \
@@ -520,7 +529,8 @@ UBOOT_TARGETS := \
 	Sinovoip_BPI_M3 \
 	sopine_baseboard \
 	orangepi_zero_plus \
-	libretech_all_h3_cc_h5
+	libretech_all_h3_cc_h5 \
+	radxa-cubie-a5e
 
 UBOOT_CONFIGURE_VARS += USE_PRIVATE_LIBGCC=yes
 

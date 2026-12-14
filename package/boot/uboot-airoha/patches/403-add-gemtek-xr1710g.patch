@@ -171,7 +171,7 @@ Signed-off-by: Andrey Korshunov <razor1702@gmail.com>
 +initaddr=0x89000000
 +ipaddr=192.168.1.1
 +serverip=192.168.1.254
-+bootfile=openwrt-airoha-an7581-gemtek_xr1710g-ubi-initramfs-recovery.itb
++bootfile=immortalwrt-airoha-an7581-gemtek_xr1710g-ubi-initramfs-recovery.itb
 +bootled_pwr=status:red
 +bootled_rec=status:blue
 +boot_ubi=run ubi_prepare ; run boot_production ; run boot_recovery ; run boot_tftp_forever

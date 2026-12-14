@@ -29,7 +29,6 @@ endef
 define Trusted-Firmware-A/sunxi-a523
 	NAME:=Allwinner A523
 	PLAT:=sun55i_a523
-	BUILD_SUBTARGET:=cortexa53
 endef
 
 define Trusted-Firmware-A/sunxi-a64

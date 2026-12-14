@@ -55,7 +55,7 @@ define U-Boot/zybo_z7
 endef
 
 UBOOT_TARGETS := \
-        antminer-s9 \
+	antminer-s9 \
 	zc702 \
 	zed \
 	zybo \

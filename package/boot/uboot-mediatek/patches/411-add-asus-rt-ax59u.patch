@@ -303,10 +303,10 @@ Signed-off-by: Mikhail Zhilkin <csharper2005@gmail.com>
 +bootcmd=run check_buttons ; run boot_production ; run boot_recovery
 +bootconf=config-1
 +bootdelay=0
-+bootfile=openwrt-mediatek-filogic-asus_rt-ax59u-ubi-initramfs-recovery.itb
-+bootfile_bl2=openwrt-mediatek-filogic-asus_rt-ax59u-ubi-preloader.bin
-+bootfile_fip=openwrt-mediatek-filogic-asus_rt-ax59u-ubi-bl31-uboot.fip
-+bootfile_upg=openwrt-mediatek-filogic-asus_rt-ax59u-ubi-squashfs-sysupgrade.itb
++bootfile=immortalwrt-mediatek-filogic-asus_rt-ax59u-ubi-initramfs-recovery.itb
++bootfile_bl2=immortalwrt-mediatek-filogic-asus_rt-ax59u-ubi-preloader.bin
++bootfile_fip=immortalwrt-mediatek-filogic-asus_rt-ax59u-ubi-bl31-uboot.fip
++bootfile_upg=immortalwrt-mediatek-filogic-asus_rt-ax59u-ubi-squashfs-sysupgrade.itb
 +bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 60
 +bootmenu_default=0
 +bootmenu_delay=0

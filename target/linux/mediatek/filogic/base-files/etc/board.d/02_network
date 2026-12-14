@@ -10,6 +10,8 @@ mediatek_setup_interfaces()
 	case $board in
 	abt,asr3000|\
 	buffalo,wsr-6000ax8|\
+	cmcc,rax3000m|\
+	cmcc,rax3000me|\
 	h3c,magic-nx30-pro|\
 	imou,hx21|\
 	konka,komi-a31|\
@@ -18,6 +20,7 @@ mediatek_setup_interfaces()
 	nokia,ea0326gmp|\
 	mercusys,mr80x-v3|\
 	routerich,ax3000-v1|\
+	ruijie,rg-x60|\
 	zbtlink,zbt-z8103ax|\
 	zbtlink,zbt-z8103ax-c)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" eth1
@@ -41,9 +44,7 @@ mediatek_setup_interfaces()
 	acer,vero-w6m)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" internet
 		;;
-	airtel,aap4221zy|\
-	comfast,cf-wa933|\
-	comfast,cf-wa933-ubi)
+	airtel,aap4221zy)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" wan
 		;;
 	arcadyan,mozart)
@@ -56,9 +57,9 @@ mediatek_setup_interfaces()
 	asus,zenwifi-bt8-ubootmod|\
 	buffalo,wsr-3000ax4p|\
 	cetron,ct3003|\
+	cetron,ct3003-ubootmod|\
 	cmcc,a10-stock|\
 	cmcc,a10-ubootmod|\
-	cmcc,rax3000m|\
 	confiabits,mt7981|\
 	creatlentem,clt-r30b1|\
 	creatlentem,clt-r30b1-112m|\
@@ -70,6 +71,8 @@ mediatek_setup_interfaces()
 	keenetic,kn-3711|\
 	keenetic,kn-3811|\
 	livinet,li320|\
+	livinet,zr-3020|\
+	livinet,zr-3020-ubootmod|\
 	mercusys,mr85x|\
 	mercusys,mr85x-ubi|\
 	netis,n6-v2|\
@@ -80,7 +83,8 @@ mediatek_setup_interfaces()
 	routerich,ax3000-ubootmod|\
 	routerich,be7200|\
 	tenbay,wr3000k|\
-	teralink,tl3020-256mb)
+	teralink,tl3020-256mb|\
+	tplink,tl-7dr7250-v1)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" wan
 		;;
 	asus,tuf-ax4200|\
@@ -93,7 +97,6 @@ mediatek_setup_interfaces()
 	nradio,c8-668gl|\
 	ruijie,rg-x60-pro|\
 	tplink,ex820v|\
-	tplink,tl-7dr7230*|\
 	unielec,u7981-01*|\
 	wavlink,wl-wn536ax6-a|\
 	zbtlink,zbt-z8102ax|\
@@ -141,6 +144,10 @@ mediatek_setup_interfaces()
 	comfast,cf-e393ax)
 		ucidef_set_interfaces_lan_wan "lan1" eth1
 		;;
+	comfast,cf-wa933|\
+	comfast,cf-wa933-ubi)
+		ucidef_set_interfaces_lan_wan "lan1 lan2" eth1
+		;;
 	cudy,ap3000wall-v1)
 		ucidef_set_interface_lan "lan1 lan2 lan3 lan4 lan5"
 		;;
@@ -174,7 +181,7 @@ mediatek_setup_interfaces()
 	bananapi,bpi-r3-mini|\
 	edgecore,eap111|\
 	hiveton,h5000m|\
-	huasifei,wh3000|\
+	huasifei,wh3000-emmc|\
 	huasifei,wh3000-pro-emmc|\
 	huasifei,wh3000-pro-nand|\
 	wavlink,wl-wnt100x3|\
@@ -253,9 +260,6 @@ mediatek_setup_interfaces()
 	tplink,fr365-v1)
 		ucidef_set_interfaces_lan_wan "port1 port3 port4 port5 port6" "port2"
 		;;
-	tplink,tl-7dr7250*)
-		ucidef_set_interfaces_lan_wan "lan1 lan2 eth1" eth2
-		;;
 	mercusys,h90x-v1|\
 	mercusys,h90x-v1-ubi|\
 	tplink,tl-xdr6086|\
@@ -274,6 +278,13 @@ mediatek_setup_interfaces()
 		;;
 	tplink,re6000xd)
 		ucidef_set_interface_lan "lan1 lan2 eth1"
+		;;
+	tplink,tl-7dr7230-v1|\
+	tplink,tl-7dr7230-v2)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" wan
+		;;
+	tplink,tl-7dr7299-v1)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4 lan5 lan6 sfp" "eth1"
 		;;
 	xiaomi,mi-router-ax3000t|\
 	xiaomi,mi-router-ax3000t-ubootmod|\
@@ -398,11 +409,6 @@ mediatek_setup_macs()
 		lan_mac=$(mtd_get_mac_ascii factory lanMac)
 		wan_mac=$(macaddr_add "$lan_mac" 1)
 		label_mac=$wan_mac
-		;;
-	ruijie,rg-x60-pro)
-		label_mac=$(mtd_get_mac_ascii product_info ethaddr)
-		wan_mac=$label_mac
-		lan_mac=$(macaddr_add "$label_mac" 1)
 		;;
 	smartrg,sdg-9000)
 		lan_mac=$(macaddr_add "$(mmc_get_mac_ascii mfginfo MFG_MAC)" 1)

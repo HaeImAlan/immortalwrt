@@ -243,8 +243,8 @@ Signed-off-by: Aleksei Sviridkin <f@lex.la>
 +kernel_off=0x600000
 +kernel_size=0x700000
 +bootdelay=3
-+bootfile=openwrt-mediatek-filogic-keenetic_kn-1012-initramfs-kernel.bin
-+altbootfile=openwrt-mediatek-filogic-netcraze_nc-1012-initramfs-kernel.bin
++bootfile=immortalwrt-mediatek-filogic-keenetic_kn-1012-initramfs-kernel.bin
++altbootfile=immortalwrt-mediatek-filogic-netcraze_nc-1012-initramfs-kernel.bin
 +bootled=green:power
 +bootcmd=run boot_kn1012
 +boot_kn1012=run sfp_detect ; run boot_flash ; run boot_tftp_forever

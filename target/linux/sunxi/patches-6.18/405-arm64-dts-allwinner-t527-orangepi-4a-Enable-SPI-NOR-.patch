@@ -17,7 +17,7 @@ Signed-off-by: Chen-Yu Tsai <wens@kernel.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun55i-t527-orangepi-4a.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun55i-t527-orangepi-4a.dts
-@@ -400,6 +400,21 @@
+@@ -403,6 +403,21 @@
  	assigned-clock-rates = <32768>;
  };
  

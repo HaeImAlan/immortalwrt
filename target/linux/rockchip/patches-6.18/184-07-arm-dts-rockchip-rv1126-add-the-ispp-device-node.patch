@@ -50,7 +50,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		};
  	};
  
-@@ -1299,6 +1319,19 @@
+@@ -1291,6 +1311,19 @@
  		power-domains = <&power RV1126_PD_VI>;
  		memory-region = <&isp_reserved>;
  		iommus = <&isp_mmu>;
@@ -70,7 +70,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	};
  
  	isp_mmu: iommu@ffb51a00 {
-@@ -1312,6 +1345,43 @@
+@@ -1304,6 +1337,43 @@
  		#iommu-cells = <0>;
  	};
  

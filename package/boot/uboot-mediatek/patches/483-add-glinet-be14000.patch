@@ -7,14 +7,14 @@ the node carries mediatek,switch = "mt7988".
 
 --- a/arch/arm/dts/Makefile
 +++ b/arch/arm/dts/Makefile
-@@ -1123,7 +1123,8 @@
+@@ -1123,7 +1123,8 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += \
  	mt7987a-routerich_be7200.dtb \
  	mt7987a-sd-rfb.dtb \
  	mt7988-rfb.dtb \
 -	mt7988-sd-rfb.dtb
 +	mt7988-sd-rfb.dtb \
 +	mt7988a-glinet-gl-be14000.dtb
-
+ 
  dtb-$(CONFIG_ARCH_NPCM7xx) += nuvoton-npcm750-evb.dtb
  dtb-$(CONFIG_ARCH_NPCM8XX) += nuvoton-npcm845-evb.dtb
 --- /dev/null
@@ -261,10 +261,10 @@ the node carries mediatek,switch = "mt7988".
 +fwaddr=0x46000000
 +bootcmd=run boot_emmc
 +bootdelay=3
-+bootfile=openwrt-mediatek-filogic-glinet_gl-be14000-initramfs-kernel.bin
-+bootfile_bl2=openwrt-mediatek-filogic-glinet_gl-be14000-preloader.bin
-+bootfile_fip=openwrt-mediatek-filogic-glinet_gl-be14000-bl31-uboot.fip
-+bootfile_firmware=openwrt-mediatek-filogic-glinet_gl-be14000-squashfs-factory.bin
++bootfile=immortalwrt-mediatek-filogic-glinet_gl-be14000-initramfs-kernel.bin
++bootfile_bl2=immortalwrt-mediatek-filogic-glinet_gl-be14000-preloader.bin
++bootfile_fip=immortalwrt-mediatek-filogic-glinet_gl-be14000-bl31-uboot.fip
++bootfile_firmware=immortalwrt-mediatek-filogic-glinet_gl-be14000-squashfs-factory.bin
 +bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 60
 +bootmenu_default=0
 +bootmenu_delay=3

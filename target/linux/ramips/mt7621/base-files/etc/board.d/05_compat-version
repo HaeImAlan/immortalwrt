@@ -12,7 +12,8 @@ case "$(board_name)" in
 	ubnt,edgerouter-x-sfp|\
 	ubnt,unifi-6-lite|\
 	iptime,ax2002m|\
-	iptime,ax2004m)
+	iptime,ax2004m|\
+	zte,e8820s)
 		ucidef_set_compat_version "2.0"
 		;;
 	tplink,er605-v2)

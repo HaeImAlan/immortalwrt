@@ -16,9 +16,9 @@ Signed-off-by: Juan Sanchez <juanesf91@gmail.com>
  		ethernet1 = &gmac1;
 +		ethernet2 = &sdio_wifi;
  		serial0 = &uart0;
- 	};
- 
-@@ -46,6 +47,16 @@
+ 		led-boot = &power_led;
+ 		led-failsafe = &power_led;
+@@ -48,6 +49,16 @@
  			      <&axp717_adc 4>; /* pmic_temp */
  	};
  
@@ -35,7 +35,7 @@ Signed-off-by: Juan Sanchez <juanesf91@gmail.com>
  	reg_vcc5v: vcc5v {
  		/* board wide 5V supply from the USB-C connector */
  		compatible = "regulator-fixed";
-@@ -174,6 +185,23 @@
+@@ -214,6 +225,23 @@
  	status = "okay";
  };
  

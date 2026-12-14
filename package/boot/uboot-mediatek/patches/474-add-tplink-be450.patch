@@ -303,10 +303,10 @@ Signed-off-by: Emre Yavuzalp <emreyavuzalp2@gmail.com>
 +bootconf=config-1
 +bootcmd=run boot_ubi
 +bootdelay=0
-+bootfile=openwrt-mediatek-filogic-tplink_be450-ubi-initramfs-recovery.itb
-+bootfile_bl2=openwrt-mediatek-filogic-tplink_be450-ubi-preloader.bin
-+bootfile_fip=openwrt-mediatek-filogic-tplink_be450-ubi-bl31-uboot.fip
-+bootfile_upg=openwrt-mediatek-filogic-tplink_be450-ubi-squashfs-sysupgrade.itb
++bootfile=immortalwrt-mediatek-filogic-tplink_be450-ubi-initramfs-recovery.itb
++bootfile_bl2=immortalwrt-mediatek-filogic-tplink_be450-ubi-preloader.bin
++bootfile_fip=immortalwrt-mediatek-filogic-tplink_be450-ubi-bl31-uboot.fip
++bootfile_upg=immortalwrt-mediatek-filogic-tplink_be450-ubi-squashfs-sysupgrade.itb
 +bootled_pwr=blue:status
 +bootled_rec=orange:wan
 +bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 60

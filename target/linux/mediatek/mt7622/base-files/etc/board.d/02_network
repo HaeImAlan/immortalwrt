@@ -8,17 +8,19 @@ mediatek_setup_interfaces()
 	local board="$1"
 
 	case $board in
-	dlink,eagle-pro-ai-m32-a1)
+	dlink,eagle-pro-ai-m32-a1|\
+	tplink,tl-xdr3250-v1)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" wan
 		;;
 	smartrg,sdg-841-t6)
 		ucidef_set_interfaces_lan_wan lan wan
 		;;
-	ubnt,unifi-6-lr*)
-		ucidef_set_interface_lan "eth0"
-		;;
+	tplink,tl-xdr3230-v1|\
 	xiaomi,redmi-router-ax6s)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" wan
+		;;
+	ubnt,unifi-6-lr*)
+		ucidef_set_interface_lan "eth0"
 		;;
 	*)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" wan

@@ -15,6 +15,7 @@ endef
 
 include $(INCLUDE_DIR)/target.mk
 
-DEFAULT_PACKAGES += uboot-envtools e2fsprogs mkf2fs kmod-gpio-button-hotplug
+DEFAULT_PACKAGES += uboot-envtools mkf2fs kmod-gpio-button-hotplug \
+		    fdisk automount cpufreq
 
 $(eval $(call BuildTarget))

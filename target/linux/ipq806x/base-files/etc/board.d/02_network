@@ -47,6 +47,7 @@ ipq806x_setup_interfaces()
 		ucidef_set_network_device_conduit "wan" "eth0"
 		;;
 	asus,onhub|\
+	ruijie,rg-mtfi-m520|\
 	tplink,onhub)
 		ucidef_set_interfaces_lan_wan "lan1" "wan"
 		ucidef_set_network_device_conduit "lan1" "eth1"
@@ -57,6 +58,13 @@ ipq806x_setup_interfaces()
 	ubnt,unifi-ac-hd|\
 	nokia,ac400i)
 		ucidef_set_interface_lan "eth0 eth1"
+		;;
+	xiaomi,mi-router-hd)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		ucidef_set_network_device_conduit "lan1" "eth1"
+		ucidef_set_network_device_conduit "lan2" "eth1"
+		ucidef_set_network_device_conduit "lan3" "eth1"
+		ucidef_set_network_device_conduit "wan" "eth0"
 		;;
 	meraki,mr42)
 		ucidef_set_interface_lan "eth0"
@@ -86,6 +94,11 @@ ipq806x_setup_macs()
 		ucidef_set_interface_macaddr "lan" "$hw_mac_addr"
 		hw_mac_addr=$(mtd_get_mac_ascii hwconfig HW.WAN.MAC.Address)
 		ucidef_set_interface_macaddr "wan" "$(macaddr_add $hw_mac_addr 1)"
+		;;
+	ruijie,rg-mtfi-m520)
+		hw_mac_addr=$(mtd_get_mac_ascii PRODUCTINFO ethaddr)
+		ucidef_set_interface_macaddr "wan" "$hw_mac_addr"
+		ucidef_set_interface_macaddr "lan" "$(macaddr_add $hw_mac_addr 1)"
 		;;
 	esac
 }

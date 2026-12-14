@@ -17,7 +17,7 @@ Signed-off-by: Chen-Yu Tsai <wens@kernel.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun55i-t527-avaota-a1.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun55i-t527-avaota-a1.dts
-@@ -403,6 +403,21 @@
+@@ -406,6 +406,21 @@
  	assigned-clock-rates = <32768>;
  };
  

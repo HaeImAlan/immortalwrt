@@ -15,10 +15,10 @@ Signed-off-by: Juan Sanchez <juanesf91@gmail.com>
  		ethernet2 = &sdio_wifi;
  		serial0 = &uart0;
 +		serial1 = &uart1;
- 	};
- 
- 	chosen {
-@@ -430,6 +431,14 @@
+ 		led-boot = &power_led;
+ 		led-failsafe = &power_led;
+ 		led-running = &power_led;
+@@ -473,6 +474,14 @@
  	status = "okay";
  };
  

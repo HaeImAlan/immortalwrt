@@ -1,99 +1,93 @@
-# OpenWrt with NSS hardware offload for IPQ50xx (IPQ5018)
+<img src="https://avatars.githubusercontent.com/u/53193414?s=200&v=4" alt="logo" width="200" height="200" align="right">
 
-This is OpenWrt main with Qualcomm NSS hardware offload for IPQ5018
-routers. The NSS firmware runs on top of the upstream `stmmac` ethernet
-driver on kernel 6.18, and the switch keeps its DSA driver. It does not use
-the out-of-tree `qca-nss-dp` and `qca-ssdk` drivers.
+# Project ImmortalWrt
 
-Offloaded: IPv4 NAT and routing through ECM, PPPoE, 802.1Q VLAN and
-VLAN-aware bridges, the NSS qdiscs for SQM, and ath11k Wi-Fi offload. It is
-validated on the GL.iNet GL-B3000 and the TP-Link Archer AX55 v1, and users
-run it on more IPQ5018 boards.
+ImmortalWrt is a fork of [OpenWrt](https://openwrt.org), with more packages ported, more devices supported, default optimized profiles and localization modifications for mainland China users.<br/>
+Compared to upstream, we allow to use (non-upstreamable) modifications/hacks to provide better feature/performance/support.
 
-Everything else is in **[README.ipq50xx.md](README.ipq50xx.md)**: what the
-commits are, how to build, how the plane comes up, the two topologies, the
-support matrix, the boards, and how to port another IPQ5018 board.
+Default login address: http://192.168.1.1 or http://immortalwrt.lan, username: __root__, password: _none_.
 
-- Prebuilt images are on the
-  [Releases page](https://github.com/kuncy7/openwrt-nss-edma/releases).
-- The NSS packages (driver, ECM, qdiscs, firmware) are in the
-  [kuncy7/nss-packages](https://github.com/kuncy7/nss-packages/tree/ipq50xx-rebase)
-  feed, branch `ipq50xx-rebase`. `feeds.conf.default` already names it.
-- Discussion and test reports are in the
-  [forum thread](https://forum.openwrt.org/t/ipq5018-nss-offload-on-kernel-6-18-with-the-upstream-ethernet-stack-gl-b3000/253014).
+## Download
+Built firmware images are available for many architectures and come with a package selection to be used as WiFi home router. To quickly find a factory image usable to migrate from a vendor stock firmware to ImmortalWrt, try the *Firmware Selector*.
 
-## Where this tree comes from
+- [ImmortalWrt Firmware Selector](https://firmware-selector.immortalwrt.org/)
 
-The tree is a fork of Julius Bairaktaris's `nss-edma-rework`: OpenWrt main
-with the vendor NSS stack (`qca-nss-drv`, ECM, the NSS qdiscs, ath11k
-offload) on the upstream `qca_edma` and `qca_ppe` drivers of IPQ807x and
-IPQ60xx. The IPQ5018 port is layered on it. The idea is the same, the
-ethernet driver and the glue module are different.
+If your device is supported, please follow the **Info** link to see install instructions or consult the support resources listed below.
 
-In October 2026 that project became
-[PPE-NSS](https://github.com/JuliusBairaktaris/openwrt-ppe-nss): NSS offload
-without the vendor stack, with the wired traffic in the hardware PPE. Its
-vendor-stack line is archived. IPQ5018 has no PPE, and its wired
-acceleration is the NSS firmware itself, so this branch stays on the vendor
-stack and carries that line by itself from here on. There is no upstream of
-it left to sync with. The base is `nss-edma-rework` as it was archived under
-the `vendor-nss-archive` tag, which sits on OpenWrt main of 9 October 2026.
+## Development
+To build your own firmware you need a GNU/Linux, BSD or macOS system (case sensitive filesystem required). Cygwin is unsupported because of the lack of a case sensitive file system.<br/>
 
-The IPQ807x and IPQ60xx parts of that line are still in the tree as they
-were, but nothing here builds or tests them. For those SoCs use
-[openwrt-ppe-nss](https://github.com/JuliusBairaktaris/openwrt-ppe-nss).
+  ### Requirements
+  To build with this project, Debian 11 is preferred. And you need use the CPU based on AMD64 architecture, with at least 4GB RAM and 25 GB available disk space. Make sure the __Internet__ is accessible.
 
-## Branches
+  The following tools are needed to compile ImmortalWrt, the package names vary between distributions.
 
-| Branch | What |
-|---|---|
-| `c3po-tag-8021q` | The default branch. Pull requests go here. |
-| `ipq50xx-rebase` | Frozen on 2026-09-17. It proved that the offload works with the upstream ethernet driver. |
-| `ipq50xx-nss` | Archive of the series before the rebase. |
-| `julius-archive/vendor-nss-archive` | The base of the default branch: `nss-edma-rework` at its `vendor-nss-archive` tag. |
-| `julius-archive/nss-edma-rework` | The final state of `nss-edma-rework`, with its archive notice. |
-| `julius-archive/nss-edma-7.3-vendor-20261011` | The vendor stack with the 7.3 testing kernel. |
+  - Here is an example for Debian/Ubuntu users:<br/>
+    - Method 1:
+      <details>
+        <summary>Setup dependencies via APT</summary>
 
-The feed has the matching branches (`julius-archive/vendor-nss-archive`,
-`julius-archive/edma-nss`, `julius-archive/edma-nss-7.3-feed-20261011`) and
-a copy of the pinned source archives in its `nss-source-tarballs` release.
-[kuncy7/mac80211-nss-staging](https://github.com/kuncy7/mac80211-nss-staging)
-is a fork of the repository the mac80211 NSS patch series was exported
-from. The `julius-archive` branches are kept as they were and take no
-changes.
+        ```bash
+        sudo apt update -y
+        sudo apt full-upgrade -y
+        sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+          bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
+          g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev \
+          libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev \
+          libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano \
+          ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils \
+          python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs \
+          upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
+        ```
+      </details>
+    - Method 2:
+      ```bash
+      sudo bash -c 'bash <(curl -s https://build-scripts.immortalwrt.org/init_build_environment.sh)'
+      ```
 
-## Building
+  Note:
+  - Do everything as an unprivileged user, not root, without sudo.
+  - Using CPUs based on other architectures should be fine to compile ImmortalWrt, but more hacks are needed - No warranty at all.
+  - You must __not__ have spaces or non-ascii characters in PATH or in the work folders on the drive.
+  - If you're using Windows Subsystem for Linux (or WSL), removing Windows folders from PATH is required, please see [Build system setup WSL](https://openwrt.org/docs/guide-developer/build-system/wsl) documentation.
+  - Using macOS as the host build OS is __not__ recommended. No warranty at all. You can get tips from [Build system setup macOS](https://openwrt.org/docs/guide-developer/build-system/buildroot.exigence.macosx) documentation.
+  - For more details, please see [Build system setup](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem) documentation.
 
-```sh
-git clone https://github.com/kuncy7/openwrt-nss-edma.git
-cd openwrt-nss-edma
-./scripts/feeds update -a && ./scripts/feeds install -a
-make menuconfig   # qualcommax/ipq50xx, nss-tools-dwmac as <*>
-make -j$(nproc)
-```
+  ### Quickstart
+  1. Run `git clone -b <branch> --single-branch --filter=blob:none https://github.com/immortalwrt/immortalwrt` to clone the source code.
+  2. Run `cd immortalwrt` to enter source directory.
+  3. Run `./scripts/feeds update -a` to obtain all the latest package definitions defined in feeds.conf / feeds.conf.default
+  4. Run `./scripts/feeds install -a` to install symlinks for all obtained packages into package/feeds/
+  5. Run `make menuconfig` to select your preferred configuration for the toolchain, target system & firmware packages.
+  6. Run `make` to build your firmware. This will download all sources, build the cross-compile toolchain and then cross-compile the GNU/Linux kernel & all chosen applications for your target system.
 
-The *Quick start* section of [README.ipq50xx.md](README.ipq50xx.md) has the
-details and the checks worth doing on a fresh image.
+  ### Related Repositories
+  The main repository uses multiple sub-repositories to manage packages of different categories. All packages are installed via the OpenWrt package manager called opkg. If you're looking to develop the web interface or port packages to ImmortalWrt, please find the fitting repository below.
+  - [LuCI Web Interface](https://github.com/immortalwrt/luci): Modern and modular interface to control the device via a web browser.
+  - [ImmortalWrt Packages](https://github.com/immortalwrt/packages): Community repository of ported packages.
+  - [OpenWrt Routing](https://github.com/openwrt/routing): Packages specifically focused on (mesh) routing.
+  - [OpenWrt Video](https://github.com/openwrt/video): Packages specifically focused on display servers and clients (Xorg and Wayland).
 
-## Acknowledgements
+## Support Information
+For a list of supported devices see the [OpenWrt Hardware Database](https://openwrt.org/supported_devices)
+  ### Documentation
+  - [Quick Start Guide](https://openwrt.org/docs/guide-quick-start/start)
+  - [User Guide](https://openwrt.org/docs/guide-user/start)
+  - [Developer Documentation](https://openwrt.org/docs/guide-developer/start)
+  - [Technical Reference](https://openwrt.org/docs/techref/start)
 
-- [Julius Bairaktaris](https://github.com/JuliusBairaktaris) for the tree
-  this is layered on, and for the idea of running NSS on the upstream
-  drivers. His work can be supported through
-  [GitHub Sponsors](https://github.com/sponsors/JuliusBairaktaris) or
-  [PayPal](https://paypal.me/JuliusBairaktaris).
-- [George Moussalem](https://github.com/georgemoussalem) for the ipq50xx
-  target and the upstream stmmac and uniphy conversion.
-- [Robert Marko (robimarko)](https://github.com/robimarko) for maintaining the
-  OpenWrt qualcommax target.
-- [qosmio](https://github.com/qosmio/openwrt-ipq) for the NSS packaging and
-  firmware tarballs the feed builds on.
-- Qualcomm and CodeLinaro for the open-source NSS host components.
-
-The people who tested, reported and contributed boards are named in
-[README.ipq50xx.md](README.ipq50xx.md).
+  ### Support Community
+  - Support Chat: group [@ctcgfw_openwrt_discuss](https://t.me/ctcgfw_openwrt_discuss) on [Telegram](https://telegram.org/).
+  - Support Chat: group [#immortalwrt](https://matrix.to/#/#immortalwrt:matrix.org) on [Matrix](https://matrix.org/).
 
 ## License
+ImmortalWrt is licensed under [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0-only.html).
 
-GPL-2.0, see [LICENSE](LICENSE). The NSS components keep their upstream
-licenses.
+## Acknowledgements
+<table>
+  <tr>
+    <td><a href="https://dlercloud.com/"><img src="https://user-images.githubusercontent.com/22235437/111103249-f9ec6e00-8588-11eb-9bfc-67cc55574555.png" width="183" height="52" border="0" alt="Dler Cloud"></a></td>
+    <td><a href="https://www.jetbrains.com/"><img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_square.png" width="120" height="120" border="0" alt="JetBrains Black Box Logo logo"></a></td>
+    <td><a href="https://sourceforge.net/"><img src="https://sourceforge.net/sflogo.php?type=17&group_id=3663829" alt="SourceForge" width=200></a></td>
+  </tr>
+</table>

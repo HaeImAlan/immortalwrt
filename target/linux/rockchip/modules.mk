@@ -4,12 +4,16 @@ define KernelPackage/drm-rockchip
   SUBMENU:=$(VIDEO_MENU)
   TITLE:=Rockchip DRM support
   DEPENDS:=@TARGET_rockchip video-support +kmod-drm-kms-helper \
-	+kmod-drm-dma-helper \
-	+kmod-drm-display-helper +kmod-drm-analogix-dp \
-	+kmod-drm-dw-dp +kmod-drm-dw-hdmi +kmod-drm-dw-hdmi-qp \
+	+kmod-drm-dma-helper +kmod-drm-display-helper +kmod-drm-analogix-dp \
+	+kmod-drm-dw-dp +kmod-drm-dw-hdmi +kmod-drm-dw-hdmi-cec +kmod-drm-dw-hdmi-qp \
 	+kmod-drm-dw-mipi-dsi +kmod-drm-dw-mipi-dsi2 +kmod-phy-mipi-dphy
   KCONFIG:= \
 	CONFIG_DRM_ROCKCHIP \
+	CONFIG_DRM_BRIDGE=y \
+	CONFIG_DRM_LOAD_EDID_FIRMWARE=y \
+	CONFIG_DRM_PANEL=y \
+	CONFIG_DRM_PANEL_BRIDGE=y \
+	CONFIG_HDMI=y \
 	CONFIG_ROCKCHIP_VOP=y \
 	CONFIG_ROCKCHIP_VOP2=y \
 	CONFIG_ROCKCHIP_ANALOGIX_DP=y \
@@ -57,6 +61,23 @@ define KernelPackage/drm-rocket/description
 endef
 
 $(eval $(call KernelPackage,drm-rocket))
+
+
+define KernelPackage/drm-panel-simple
+  SUBMENU:=$(VIDEO_MENU)
+  TITLE:=support for simple panels (other than eDP ones)
+  DEPENDS:=@TARGET_rockchip +kmod-backlight
+  KCONFIG:=CONFIG_DRM_PANEL_SIMPLE
+  FILES:=$(LINUX_DIR)/drivers/gpu/drm/panel/panel-simple.ko
+  AUTOLOAD:=$(call AutoProbe,panel-simple)
+endef
+
+define KernelPackage/drm-panel-simple/description
+  DRM panel driver for dumb non-eDP panels that need at most a
+  regulator and a GPIO to be powered up. Optionally a backlight can
+  be attached so that it can be automatically turned off when the
+  panel goes into a low power state.
+endef
 
 
 define KernelPackage/phy-rockchip-samsung-dcphy

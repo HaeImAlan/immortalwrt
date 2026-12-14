@@ -199,8 +199,8 @@
 +loadaddr=0x90000000
 +ipaddr=192.168.1.1
 +serverip=192.168.1.10
-+emmc_bootfile_bl2=openwrt-airoha-an7581-nokia_valyrian-preloader.bin
-+emmc_bootfile_fip=openwrt-airoha-an7581-nokia_valyrian-bl31-uboot.fip
++emmc_bootfile_bl2=immortalwrt-airoha-an7581-nokia_valyrian-preloader.bin
++emmc_bootfile_fip=immortalwrt-airoha-an7581-nokia_valyrian-bl31-uboot.fip
 +bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 60
 +bootmenu_default=0
 +bootmenu_delay=0

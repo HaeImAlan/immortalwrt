@@ -55,7 +55,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		};
  	};
  
-@@ -1262,6 +1288,34 @@
+@@ -1254,6 +1280,34 @@
  		status = "disabled";
  	};
  

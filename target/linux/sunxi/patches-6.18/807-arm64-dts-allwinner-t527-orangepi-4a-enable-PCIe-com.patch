@@ -11,7 +11,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 
 --- a/arch/arm64/boot/dts/allwinner/sun55i-t527-orangepi-4a.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun55i-t527-orangepi-4a.dts
-@@ -439,6 +439,21 @@
+@@ -442,6 +442,21 @@
  	};
  };
  

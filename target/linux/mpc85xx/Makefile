@@ -18,7 +18,7 @@ KERNELNAME:=zImage
 include $(INCLUDE_DIR)/target.mk
 
 DEFAULT_PACKAGES += \
-	kmod-gpio-button-hotplug kmod-leds-gpio kmod-ath9k wpad-basic-mbedtls \
+	kmod-gpio-button-hotplug kmod-leds-gpio kmod-ath9k wpad-openssl \
 	kmod-usb2 uboot-envtools kmod-crypto-hw-talitos
 
 $(eval $(call BuildTarget))

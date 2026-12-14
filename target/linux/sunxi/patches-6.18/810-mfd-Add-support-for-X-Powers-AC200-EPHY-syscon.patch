@@ -39,10 +39,10 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 
 --- a/drivers/phy/allwinner/Kconfig
 +++ b/drivers/phy/allwinner/Kconfig
-@@ -57,3 +57,12 @@ config PHY_SUN50I_USB3
- 	  part of Allwinner H6 SoC.
- 
- 	  This driver controls each individual USB 2+3 host PHY combo.
+@@ -65,3 +65,12 @@ config AW_INNO_COMBOPHY
+ 	help
+ 	  Enable this to support the Allwinner PCIe/USB3.0 combo PHY
+ 	  with INNOSILICON IP block.
 +
 +config AC200_PHY_CTL
 +	tristate "X-Power AC200 PHY control driver"
@@ -54,10 +54,10 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 +	  PHY, the PHY itself is supported by a standard driver.
 --- a/drivers/phy/allwinner/Makefile
 +++ b/drivers/phy/allwinner/Makefile
-@@ -3,3 +3,4 @@ obj-$(CONFIG_PHY_SUN4I_USB)		+= phy-sun4
- obj-$(CONFIG_PHY_SUN6I_MIPI_DPHY)	+= phy-sun6i-mipi-dphy.o
+@@ -4,3 +4,4 @@ obj-$(CONFIG_PHY_SUN6I_MIPI_DPHY)	+= phy
  obj-$(CONFIG_PHY_SUN9I_USB)		+= phy-sun9i-usb.o
  obj-$(CONFIG_PHY_SUN50I_USB3)		+= phy-sun50i-usb3.o
+ obj-$(CONFIG_AW_INNO_COMBOPHY)		+= sunxi-inno-combophy.o
 +obj-$(CONFIG_AC200_PHY_CTL)		+= ac200-ephy-ctl.o
 --- /dev/null
 +++ b/drivers/phy/allwinner/ac200-ephy-ctl.c
