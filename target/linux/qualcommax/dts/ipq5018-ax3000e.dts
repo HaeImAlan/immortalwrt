@@ -410,12 +410,6 @@
 	switch@1d {
 		compatible = "motorcomm,yt9215";
 		reg = <0x1d>;
-		/*
-		 * The NSS firmware parses plain Ethernet and 802.1Q only, so the
-		 * CPU port runs without the YT921X tag: one flat learning switch,
-		 * br-lan on the conduit (see nss-dwmac.defaults).
-		 */
-		motorcomm,headerless-cpu-port;
 
 		mdio {
 			#address-cells = <1>;
