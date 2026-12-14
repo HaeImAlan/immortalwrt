@@ -283,8 +283,9 @@ nss_dwmac_board_defaults() {
 		;;
 	xiaomi,ax3000e)
 		# Motorcomm YT9215S at MDIO addr 29 on mdio1 (yt921x DSA driver),
-		# port 8 = CPU on gmac1 (2500BASE-X, eth0), ports 0-2 = lan1-3,
-		# port 3 = wan. The DTS sets motorcomm,headerless-cpu-port, so the
+		# port 8 = CPU on gmac1 (1000BASE-X, eth0). The case numbers the
+		# ports 1-4 in reverse switch order: port 3 = wan (case 1), ports
+		# 2-0 = lan2-lan4 (case 2-4). The DTS sets motorcomm,headerless-cpu-port, so the
 		# driver stays bound, the CPU tag is off and eth0 carries plain
 		# Ethernet - the same route as the EX511 v2 below.
 		#
@@ -297,7 +298,7 @@ nss_dwmac_board_defaults() {
 		fabric='none'
 		switch_args=''
 		vtu=''
-		keep_ports='wan lan1 lan2 lan3'
+		keep_ports='wan lan2 lan3 lan4'
 		;;
 	tplink,ex511-v2)
 		# RTL8367D (not a QCA8337) at MDIO addr 29 on mdio1, driven by the

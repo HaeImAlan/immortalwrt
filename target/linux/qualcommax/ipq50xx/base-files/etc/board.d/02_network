@@ -28,11 +28,13 @@ ipq50xx_setup_interfaces()
 	ruijie,rg-ma3063)
 		ucidef_set_interfaces_lan_wan "lan2 lan3 lan4" "wan"
 		;;
+	xiaomi,ax3000e)
+		ucidef_set_interfaces_lan_wan "lan2 lan3 lan4" "wan"
+		;;
 	glinet,gl-x2000)
 		ucidef_set_interfaces_lan_wan "lan" "wan"
 		;;
 	avm,fritzbox-4050|\
-	xiaomi,ax3000e|\
 	cmcc,mr3000d-ci|\
 	cmcc,rax3000q|\
 	h3c,magic-bx54-eu|\

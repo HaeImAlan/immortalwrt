@@ -56,6 +56,7 @@ xiaomi,redmi-ax3000-ubootmod)
 	ubootenv_add_mtd "0:appsblenv" "0x0" "0x10000" "0x20000"
 	ubootenv_add_sys_mtd "bdata" "0x0" "0x10000" "0x20000"
 	;;
+xiaomi,ax3000e|\
 xiaomi,ax6000|\
 xiaomi,mi-router-ax3000t-v2|\
 xiaomi,redmi-ax5400)

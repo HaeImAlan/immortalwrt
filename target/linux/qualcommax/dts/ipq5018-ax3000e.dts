@@ -38,7 +38,7 @@
 	};
 
 	chosen {
-		bootargs-append = " ubi.mtd=rootfs root=/dev/ubiblock0_1 coherent_pool=2M";
+		bootargs-append = " root=/dev/ubiblock0_1 coherent_pool=2M";
 		stdout-path = "serial0:115200n8";
 	};
 
@@ -188,10 +188,6 @@
 				label = "0:appsblenv";
 				reg = <0x00480000 0x80000>;
 
-				nvmem-layout {
-					compatible = "u-boot,env";
-					env-size = <0x10000>;
-				};
 			};
 
 			partition@500000 {
@@ -216,11 +212,11 @@
 					#address-cells = <1>;
 					#size-cells = <1>;
 
-					mac_addr_gmac1: macaddr@0 {
+					mac_addr_gmac0: macaddr@0 {
 						reg = <0x0 0x6>;
 					};
 
-					mac_addr_gmac0: macaddr@6 {
+					mac_addr_gmac1: macaddr@6 {
 						reg = <0x6 0x6>;
 					};
 				};
@@ -380,7 +376,7 @@
  */
 &gmac1 {
 	phy-mode = "1000base-x";
-	nvmem-cells = <&mac_addr_gmac1 0>;
+	nvmem-cells = <&mac_addr_gmac1>;
 	nvmem-cell-names = "mac-address";
 	status = "okay";
 
@@ -407,6 +403,8 @@
 	reset-gpios = <&tlmm 39 GPIO_ACTIVE_LOW>;
 	reset-delay-us = <100000>;
 	reset-post-delay-us = <100000>;
+	/* The YT9215S allows at most 4 MHz MDC; 100 MHz AHB / 32 */
+	clock-frequency = <3125000>;
 	status = "okay";
 
 	switch@1d {
@@ -446,21 +444,21 @@
 
 			port@0 {
 				reg = <0>;
-				label = "lan1";
+				label = "lan4";
 				phy-mode = "internal";
 				phy-handle = <&yt9215_phy0>;
 			};
 
 			port@1 {
 				reg = <1>;
-				label = "lan2";
+				label = "lan3";
 				phy-mode = "internal";
 				phy-handle = <&yt9215_phy1>;
 			};
 
 			port@2 {
 				reg = <2>;
-				label = "lan3";
+				label = "lan2";
 				phy-mode = "internal";
 				phy-handle = <&yt9215_phy2>;
 			};
@@ -470,6 +468,8 @@
 				label = "wan";
 				phy-mode = "internal";
 				phy-handle = <&yt9215_phy3>;
+				nvmem-cells = <&mac_addr_gmac0>;
+				nvmem-cell-names = "mac-address";
 			};
 
 			port@8 {
